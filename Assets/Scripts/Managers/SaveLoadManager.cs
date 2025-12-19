@@ -52,11 +52,21 @@ public class SaveLoadManager : PreloadableSingleton<SaveLoadManager> {
         if (string.IsNullOrEmpty(CurrentSave.Nickname)) {
             CurrentSave.Nickname = "Farmer #" + Random.Range(999, 10000);
         }
+        
+        if (CurrentSave.SickleLevel == 0) {
+            CurrentSave.SickleLevel = 1;
+        }
+        
+        if (CurrentSave.InventoryCapacity == 0) {
+            CurrentSave.InventoryCapacity = 10;
+        }
     }
-
+    
     private static void GenerateGame() {
         CurrentSave = new GameSaveProfile() {
-            Nickname = "Farmer #" + Random.Range(999, 10000)
+            Nickname = "Farmer #" + Random.Range(999, 10000),
+            SickleLevel = 1,
+            InventoryCapacity = 10
         };
     }
 

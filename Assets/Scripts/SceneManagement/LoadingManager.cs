@@ -40,6 +40,8 @@ public class LoadingManager : MonoBehaviour {
         var op = SceneManager.LoadSceneAsync(_sceneName, LoadSceneMode.Additive);
         op.allowSceneActivation = false;
 
+        await UniTask.WaitForSeconds(_delayBeforeSceneSwitch);
+        
         // ждём загрузку до 90% (Unity не даёт больше, пока allowSceneActivation = false)
         await UniTask.WaitUntil(() => op.progress >= 0.9f);
 
