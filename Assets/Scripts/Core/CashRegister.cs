@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using Unity.Collections;
 using UnityEngine;
 
@@ -21,9 +22,11 @@ public class CashRegister : MonoBehaviour {
 
     private Queue<CashRegisterNPC> _queue = new Queue<CashRegisterNPC>();
     private List<CashRegisterNPC> _allNPCs = new List<CashRegisterNPC>();
+
     private CashRegisterNPC _currentNPC;
-   // private float _serviceTimer;
-    private bool _isServing;
+
+    // private float _serviceTimer;
+    private bool _isServing = true;
 
     private Queue<CashRegisterNPC> _pool = new Queue<CashRegisterNPC>();
 
@@ -67,33 +70,14 @@ public class CashRegister : MonoBehaviour {
 
     private Vector3 GetPosInQueue(int queueIndex) => _queueStartPoint.position - _queueStartPoint.forward * (queueIndex * _queueSpacing);
 
-    private void Update() {
-        if (_isServing) {
-           // _serviceTimer -= Time.deltaTime;
-           // if (_serviceTimer <= 0f) {
-          //      CompleteService();
-          //  }
-        } else if (_queue.Count > 0) {
-            _currentNPC = _queue.Peek();
-            if (_currentNPC != null && _currentNPC.IsReady) {
-                StartService();
-            }
-        }
-    }
-
-    private void StartService() {
-        _isServing = true;
-      //  _serviceTimer = _serviceTime;
-    }
-
-    private void CompleteService() {
+    private async UniTask CompleteService() {
         _isServing = false;
 
         if (_queue.Count > 0) {
-            CashRegisterNPC servedNPC = _queue.Dequeue();
-            _allNPCs.Remove(servedNPC);
-            servedNPC.Leave();
-            _pool.Enqueue(servedNPC);
+            CashRegisterNPC servedNpc = _queue.Dequeue();
+            _allNPCs.Remove(servedNpc);
+            await servedNpc.Leave();
+            _pool.Enqueue(servedNpc);
         }
 
         MoveQueue();
@@ -116,23 +100,33 @@ public class CashRegister : MonoBehaviour {
             return false;
         }
 
-        if (!_currentNPC.IsReady) {
+        if (!_queue.Peek().IsReady) {
             return false;
         }
 
-        if (!inventory.TryRemoveItem(out GrassType grassType)) {
+        var nextItem = inventory.NextItem();
+        if (nextItem == null) {
             return false;
         }
 
-        if (grassType == GrassType.Red) {
+        if (nextItem == GrassType.Red) {
             redCoins = 1;
         } else {
             yellowCoins = 1;
         }
 
-        _currentNPC.MarkAsServed();
-        CompleteService();
+        SellAsync(inventory).Forget();
 
         return true;
+    }
+
+    private async UniTask SellAsync(PlayerInventory inventory) {
+        _isServing = false;
+        var nextNpc = _queue.Peek();
+        await inventory.RemoveItem(nextNpc);
+
+        nextNpc.MarkAsServed();
+        await CompleteService();
+        _isServing = true;
     }
 }

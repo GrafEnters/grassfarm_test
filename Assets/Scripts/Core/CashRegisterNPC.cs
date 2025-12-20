@@ -1,10 +1,14 @@
+using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
 
 public class CashRegisterNPC : MonoBehaviour {
+    [field: SerializeField]
+    public Transform HandsHoldAnchor { get; set; }
+
     private bool _isReady = true;
     private bool _isLeaving;
-
+    private GameObject _grassBunch;
     public bool IsReady => _isReady && !_isLeaving;
 
     public void Init() {
@@ -20,7 +24,12 @@ public class CashRegisterNPC : MonoBehaviour {
         transform.DOMove(pos, duration);
     }
 
-    public void Leave() {
+    public void AddGrass(GameObject grassBunch) {
+        _grassBunch = grassBunch;
+        _grassBunch.transform.SetParent(transform);
+    }
+
+    public async UniTask Leave() {
         _isLeaving = true;
         var seq = DOTween.Sequence();
 
@@ -33,6 +42,14 @@ public class CashRegisterNPC : MonoBehaviour {
         Vector3 targetPosition = transform.position + moveDirection * 3f;
 
         seq.Append(transform.DOMove(targetPosition, 0.3f));
-        seq.AppendCallback(() => gameObject.SetActive(false));
+        seq.AppendCallback(DissappearAfterLeft);
+        await seq.AsyncWaitForCompletion();
+    }
+
+    private void DissappearAfterLeft() {
+        gameObject.SetActive(false);
+        if (_grassBunch != null) {
+            Destroy(_grassBunch.gameObject);
+        }
     }
 }

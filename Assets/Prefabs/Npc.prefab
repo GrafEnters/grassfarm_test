@@ -159,6 +159,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8787ded3e97796a43afb1d3cfe1940cb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CashRegisterNPC
+  <HandsHoldAnchor>k__BackingField: {fileID: 6624853700795840463}
 --- !u!1 &2450190610350089527
 GameObject:
   m_ObjectHideFlags: 0
@@ -385,6 +386,37 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &6507289747884147365
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6624853700795840463}
+  m_Layer: 0
+  m_Name: HoldAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6624853700795840463
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6507289747884147365}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.42208207, y: -0, z: -0, w: 0.9065576}
+  m_LocalPosition: {x: 0, y: 0.2437472, z: 0.595725}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1254067450606983549}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8048921029986534010
 GameObject:
   m_ObjectHideFlags: 0
@@ -522,7 +554,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9222532700906433372}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5460296, y: -0, z: -0, w: 0.8377658}
+  m_LocalRotation: {x: 0.39615598, y: -0, z: -0, w: 0.9181832}
   m_LocalPosition: {x: 0, y: 0.136, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -530,5 +562,6 @@ Transform:
   - {fileID: 5339910668626870457}
   - {fileID: 4591266811343156396}
   - {fileID: 1225004145043105073}
+  - {fileID: 6624853700795840463}
   m_Father: {fileID: 5439752851252338456}
-  m_LocalEulerAnglesHint: {x: 66.19, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 46.676, y: 0, z: 0}

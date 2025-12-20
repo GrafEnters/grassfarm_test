@@ -16,6 +16,8 @@ public class GrassArea : MonoBehaviour {
 
     private List<GrassTile> _grassTiles = new List<GrassTile>();
 
+    public float Radius => _tileSize * _tilesPerSide / 2f;
+
     private void Start() {
         GenerateGrass();
     }
@@ -29,7 +31,8 @@ public class GrassArea : MonoBehaviour {
                 Vector3 tilePos = startPos + new Vector3(x * _tileSize, 0f, z * _tileSize);
                 var randomRot = Random.insideUnitSphere;
                 randomRot.y = 0;
-                var grass = Instantiate(_grassType == GrassType.Yellow ? _yellowGrassPrefab : _redGrassPrefab, tilePos, GetGrassRotation(), transform);
+                var grass = Instantiate(_grassType == GrassType.Yellow ? _yellowGrassPrefab : _redGrassPrefab, tilePos, GetGrassRotation(),
+                    transform);
                 grass.Init(_grassType);
                 _grassTiles.Add(grass);
             }
@@ -41,8 +44,9 @@ public class GrassArea : MonoBehaviour {
         randomRot.y = 0;
         return Quaternion.LookRotation(randomRot, Vector3.up);
     }
-    
+
     public List<GrassTile> GetNearbyGrassTiles(Vector3 position, float radius) {
+        position.y = _grassTiles[0].transform.position.y;
         List<GrassTile> nearbyTiles = new List<GrassTile>();
 
         foreach (GrassTile tile in _grassTiles) {

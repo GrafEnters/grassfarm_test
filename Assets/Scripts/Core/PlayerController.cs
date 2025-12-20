@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour {
@@ -17,6 +19,9 @@ public class PlayerController : MonoBehaviour {
     [SerializeField]
     private PlayerAnimator _playerAnimator;
 
+    [SerializeField]
+    private SickleView _sickleView;
+
     private Vector2 _moveInput;
     private PlayerInventory _inventory;
     private List<GrassArea> _grassAreas = new List<GrassArea>();
@@ -26,11 +31,16 @@ public class PlayerController : MonoBehaviour {
     [SerializeField]
     private float _sellCooldownMax = 0.2f;
 
+    [SerializeField]
+    private float _sickSizePerLevel = 0.1f;
+
     private float _sellCooldown;
-    public int SickleLevel { get; set; } = 1;
+    public int SickleLevel { get; set; } = 0;
     public PlayerInventory Inventory => _inventory;
 
-    private float SickleRadius => _baseSickleRadius * SickleLevel;
+    private float SickleRadius => _baseSickleRadius * SickleLevelMultiplier;
+
+    private float SickleLevelMultiplier => 1 + SickleLevel * _sickSizePerLevel;
 
     private void Awake() {
         _inventory = GetComponent<PlayerInventory>();
@@ -42,6 +52,11 @@ public class PlayerController : MonoBehaviour {
     private void Start() {
         _grassAreas.AddRange(FindObjectsByType<GrassArea>(FindObjectsSortMode.None));
         LoadPlayerData();
+
+        _sickleView.Init(_grassAreas, _inventory.TryAddItem);
+        var palettes = FindObjectsByType<PaletteView>(FindObjectsSortMode.None).ToList();
+
+        _inventory.Init(palettes);
     }
 
     private void LoadPlayerData() {
@@ -71,10 +86,14 @@ public class PlayerController : MonoBehaviour {
             TrySellWithCooldown();
         }
 
-        CutNearbyGrass();
+        _sickleView.TryCutNearbyGrass();
         CheckNearbyCashRegister();
         CheckNearbyUpgradeZone();
         _playerAnimator.ChangeSpeedPercent(isMoving ? 1 : 0);
+
+        _sickleView.gameObject.SetActive(_grassAreas.Any(ga =>
+            Vector3.Distance(transform.position, ga.transform.position) <= ga.Radius * 1.5f));
+        _sickleView.SetSize(SickleLevelMultiplier, SickleRadius);
     }
 
     private void ReadInput() {
@@ -145,16 +164,9 @@ public class PlayerController : MonoBehaviour {
         }
     }
 
-    private void CutNearbyGrass() {
-        foreach (GrassArea area in _grassAreas) {
-            List<GrassTile> nearbyTiles = area.GetNearbyGrassTiles(transform.position, SickleRadius);
-
-            foreach (GrassTile tile in nearbyTiles) {
-                if (!_inventory.IsFull && !tile.IsCut) {
-                    tile.Cut();
-                    _inventory.TryAddItem(tile.GrassType);
-                }
-            }
+    public void OnDrawGizmosSelected() {
+        if (_sickleView?.CuttingPoint) {
+            Gizmos.DrawWireSphere(_sickleView.CuttingPoint.position, SickleRadius);
         }
     }
 }
