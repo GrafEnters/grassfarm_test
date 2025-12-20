@@ -105,14 +105,16 @@ public class PlayerController : MonoBehaviour {
             TrySellWithCooldown();
         }
 
-        _sickleView.TryCutNearbyGrass();
         CheckNearbyCashRegister();
         CheckNearbyUpgradeZone();
         _playerAnimator.ChangeSpeedPercent(isMoving ? 1 : 0);
 
-        _sickleView.gameObject.SetActive(_grassAreas.Any(ga =>
-            Vector3.Distance(transform.position, ga.transform.position) <= ga.Radius * 1.5f));
-        _sickleView.SetSize(SickleLevelMultiplier, SickleRadius);
+        bool isSickleActive = _grassAreas.Any(ga => Vector3.Distance(transform.position, ga.transform.position) <= ga.Radius * 1.5f);
+        _sickleView.gameObject.SetActive(isSickleActive);
+        if (isSickleActive) {
+            _sickleView.SetSize(SickleLevelMultiplier, SickleRadius);
+            _sickleView.TryCutNearbyGrass();
+        }
     }
 
     private void ReadInput() {

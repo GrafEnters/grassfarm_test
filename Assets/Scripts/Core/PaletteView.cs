@@ -47,13 +47,14 @@ public class PaletteView : MonoBehaviour {
     }
 
     public async UniTask Add(Vector3 fromPos) {
+        _amount++;
         var added = Instantiate(_bunchPrefab, fromPos, Quaternion.identity, transform);
         added.SetType(GrassType);
         _bunchPool.Push(added);
 
         added.transform.DORotate(Vector3.up * Random.Range(-20, 20), _flyDuration);
         await FlyToPos(added.gameObject, NextPos);
-        _amount++;
+       
         UpdateAmountText();
     }
 

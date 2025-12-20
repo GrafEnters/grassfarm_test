@@ -19,6 +19,9 @@ public class UpgradeZone : MonoBehaviour {
     [SerializeField]
     private float _interactionRange = 2f;
 
+    [SerializeField]
+    private CostCanvas _costCanvas;
+
     public UpgradeType UpgradeType => _upgradeType;
     public int RedCoinCost => _redCoinCost;
     public int YellowCoinCost => _yellowCoinCost;
@@ -28,6 +31,7 @@ public class UpgradeZone : MonoBehaviour {
 
     private void Start() {
         UpdatePalettesMax();
+        _costCanvas.SetCost(_yellowCoinCost, _redCoinCost);
     }
 
     public bool TryUpgrade() {

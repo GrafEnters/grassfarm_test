@@ -43,7 +43,7 @@ public class CashRegisterNPC : MonoBehaviour {
 
         seq.Append(transform.DOMove(targetPosition, 0.3f));
         seq.AppendCallback(DissappearAfterLeft);
-        await seq.AsyncWaitForCompletion();
+        await UniTask.WaitForSeconds(0.2f);
     }
 
     private void DissappearAfterLeft() {

@@ -26,13 +26,13 @@ public class GameplayUI : MonoBehaviour {
 
     private void UpdateRedCoins(int amount) {
         if (_redCoinsText != null) {
-            _redCoinsText.text = $"Red: {amount}";
+            _redCoinsText.text = $"{amount}";
         }
     }
 
     private void UpdateYellowCoins(int amount) {
         if (_yellowCoinsText != null) {
-            _yellowCoinsText.text = $"Yellow: {amount}";
+            _yellowCoinsText.text = $"{amount}";
         }
     }
 }
