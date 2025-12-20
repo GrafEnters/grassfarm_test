@@ -14,6 +14,9 @@ public class PlayerController : MonoBehaviour {
     [SerializeField]
     private float _interactionRange = 2f;
 
+    [SerializeField]
+    private PlayerAnimator _playerAnimator;
+
     private Vector2 _moveInput;
     private PlayerInventory _inventory;
     private List<GrassArea> _grassAreas = new List<GrassArea>();
@@ -52,6 +55,7 @@ public class PlayerController : MonoBehaviour {
         ReadInput();
 
         Vector3 moveDirection = new Vector3(_moveInput.x, 0f, _moveInput.y);
+        bool isMoving = moveDirection.magnitude > 0.1f;
         _characterController.Move(moveDirection * _moveSpeed * Time.deltaTime);
 
         if (moveDirection.magnitude > 0.1f) {
@@ -70,6 +74,7 @@ public class PlayerController : MonoBehaviour {
         CutNearbyGrass();
         CheckNearbyCashRegister();
         CheckNearbyUpgradeZone();
+        _playerAnimator.ChangeSpeedPercent(isMoving ? 1 : 0);
     }
 
     private void ReadInput() {
