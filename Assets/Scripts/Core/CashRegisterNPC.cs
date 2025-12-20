@@ -20,8 +20,8 @@ public class CashRegisterNPC : MonoBehaviour {
         _isReady = false;
     }
 
-    public void MoveClose(Vector3 pos, float duration) {
-        transform.DOMove(pos, duration);
+    public async UniTask MoveClose(Vector3 pos, float duration) {
+        await transform.DOMove(pos, duration).AsyncWaitForCompletion();
     }
 
     public void AddGrass(GameObject grassBunch) {

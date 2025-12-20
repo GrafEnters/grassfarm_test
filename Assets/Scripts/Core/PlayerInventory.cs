@@ -8,7 +8,6 @@ public class PlayerInventory : MonoBehaviour {
 
     public int Capacity { get; set; } = 10;
     public int Count => _items.Count;
-    public bool IsFull => _items.Count >= Capacity;
 
     private List<PaletteView> _palettes = new();
 
@@ -17,12 +16,13 @@ public class PlayerInventory : MonoBehaviour {
     }
 
     public void TryAddItem(GrassType grassType) {
-        if (IsFull) {
+        var palette = _palettes.First(p => p.GrassType == grassType);
+        if (palette.IsFull) {
             return;
         }
 
         _items.Add(grassType);
-        var palette = _palettes.First(p => p.GrassType == grassType);
+     
         palette.Add(transform.position);
     }
 

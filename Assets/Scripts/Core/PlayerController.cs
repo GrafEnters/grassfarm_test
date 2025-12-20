@@ -22,6 +22,13 @@ public class PlayerController : MonoBehaviour {
     [SerializeField]
     private SickleView _sickleView;
 
+    [SerializeField]
+    private InteractCanvas _interactCanvas;
+
+    [SerializeField]
+    private float _upgradeTime = 2f;
+
+    private float _upgradeProgress;
     private Vector2 _moveInput;
     private PlayerInventory _inventory;
     private List<GrassArea> _grassAreas = new List<GrassArea>();
@@ -77,8 +84,20 @@ public class PlayerController : MonoBehaviour {
             transform.rotation = Quaternion.LookRotation(moveDirection);
         }
 
-        if (Input.GetKey(KeyCode.E) && _nearbyUpgradeZone != null) {
-            _nearbyUpgradeZone.TryUpgrade();
+        if (_nearbyUpgradeZone != null) {
+            if (_nearbyUpgradeZone.CanAfford) {
+                _upgradeProgress += Time.deltaTime;
+
+                if (_upgradeProgress >= _upgradeTime) {
+                    _nearbyUpgradeZone.TryUpgrade();
+                    _upgradeProgress = 0;
+                }
+
+                _interactCanvas.SetPercent(_upgradeProgress / _upgradeTime);
+            }
+        } else {
+            _upgradeProgress = 0;
+            _interactCanvas.SetPercent(_upgradeProgress / _upgradeTime);
         }
 
         RechargeSellCooldown();
@@ -155,9 +174,9 @@ public class PlayerController : MonoBehaviour {
             return;
         }
 
-        _sellCooldown = 0;
         if (_inventory.Count > 0) {
             if (_nearbyCashRegister.TrySellGrass(_inventory, out int redCoins, out int yellowCoins)) {
+                _sellCooldown = 0;
                 CurrencyManager.Instance.AddRedCoins(redCoins);
                 CurrencyManager.Instance.AddYellowCoins(yellowCoins);
             }

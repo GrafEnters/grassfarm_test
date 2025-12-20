@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
-using Unity.Collections;
 using UnityEngine;
 
 public class CashRegister : MonoBehaviour {
@@ -23,7 +22,7 @@ public class CashRegister : MonoBehaviour {
     private Queue<CashRegisterNPC> _queue = new Queue<CashRegisterNPC>();
     private List<CashRegisterNPC> _allNPCs = new List<CashRegisterNPC>();
 
-    private CashRegisterNPC _currentNPC;
+    private CashRegisterNPC _currentNpc;
 
     // private float _serviceTimer;
     private bool _isServing = true;
@@ -47,11 +46,11 @@ public class CashRegister : MonoBehaviour {
 
     private void InitializeQueue() {
         for (int i = 0; i < _maxQueueSize; i++) {
-            SpawnNPCInQueue(i);
+            SpawnNpcInQueue(i);
         }
     }
 
-    private void SpawnNPCInQueue(int queueIndex) {
+    private void SpawnNpcInQueue(int queueIndex) {
         Vector3 position = GetPosInQueue(queueIndex);
         Quaternion rotation = Quaternion.LookRotation(_queueStartPoint.forward, Vector3.up);
         CashRegisterNPC npc = _pool.Count > 0 ? GetFromPool(position, rotation) : Instantiate(_npcPrefab, position, rotation, transform);
@@ -76,20 +75,23 @@ public class CashRegister : MonoBehaviour {
         if (_queue.Count > 0) {
             CashRegisterNPC servedNpc = _queue.Dequeue();
             _allNPCs.Remove(servedNpc);
-            await servedNpc.Leave();
             _pool.Enqueue(servedNpc);
+            await servedNpc.Leave();
         }
 
-        MoveQueue();
-        SpawnNPCInQueue(_maxQueueSize - 1);
+        await MoveQueue();
+        SpawnNpcInQueue(_maxQueueSize - 1);
     }
 
-    private void MoveQueue() {
+    private async UniTask MoveQueue() {
         var inQueueNpcs = _queue.ToList();
+        List<UniTask> tasks = new();
         for (int index = 0; index < inQueueNpcs.Count; index++) {
             CashRegisterNPC npc = inQueueNpcs[index];
-            npc.MoveClose(GetPosInQueue(index), 0.2f + index * 0.05f);
+            tasks.Add(npc.MoveClose(GetPosInQueue(index), 0.2f + index * 0.05f));
         }
+
+        await UniTask.WhenAll(tasks);
     }
 
     public bool TrySellGrass(PlayerInventory inventory, out int redCoins, out int yellowCoins) {

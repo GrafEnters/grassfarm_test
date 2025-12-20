@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class PaletteView : MonoBehaviour {
     [field: SerializeField]
@@ -11,9 +14,8 @@ public class PaletteView : MonoBehaviour {
     private List<Transform> _possiblePoses;
 
     [SerializeField]
-    private GameObject _bunchPrefab;
-
-    [SerializeField]
+    private BunchView _bunchPrefab;
+    
     private int _maxAmount;
 
     [SerializeField]
@@ -22,20 +24,41 @@ public class PaletteView : MonoBehaviour {
     [SerializeField]
     private float _flyDuration = 1f;
 
+    [SerializeField]
+    private TextMeshPro _amountText;
+
     private int _amount;
 
     private Vector3 NextPos => _possiblePoses[_amount % _possiblePoses.Count].position +
                                Vector3.up * _height * Mathf.Floor(_amount / _possiblePoses.Count);
 
-    private Stack<GameObject> _bunchPool = new Stack<GameObject>();
+    private Stack<BunchView> _bunchPool = new Stack<BunchView>();
+
+    public bool IsFull => _bunchPool.Count >= _maxAmount;
+
+    public void SetMaxAmount(int amount) {
+        _maxAmount = amount;
+        UpdateAmountText();
+        
+    }
+    
+    private void Start() {
+        UpdateAmountText();
+    }
 
     public async UniTask Add(Vector3 fromPos) {
         var added = Instantiate(_bunchPrefab, fromPos, Quaternion.identity, transform);
+        added.SetType(GrassType);
         _bunchPool.Push(added);
 
         added.transform.DORotate(Vector3.up * Random.Range(-20, 20), _flyDuration);
-        await FlyToPos(added, NextPos);
+        await FlyToPos(added.gameObject, NextPos);
         _amount++;
+        UpdateAmountText();
+    }
+
+    private void UpdateAmountText() {
+        _amountText.text = $"{_amount}/{_maxAmount}";
     }
 
     public async UniTask MoveToBuyer(CashRegisterNPC buyer) {
@@ -44,9 +67,10 @@ public class PaletteView : MonoBehaviour {
         }
 
         _amount--;
+        UpdateAmountText();
         var nextBunch = _bunchPool.Pop();
-        buyer.AddGrass(nextBunch);
-        await FlyToPos(nextBunch, buyer.HandsHoldAnchor.position);
+        buyer.AddGrass(nextBunch.gameObject);
+        await FlyToPos(nextBunch.gameObject, buyer.HandsHoldAnchor.position);
     }
 
     private async UniTask FlyToPos(GameObject added, Vector3 pos) {

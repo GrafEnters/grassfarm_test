@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4474345086690380969}
+  - component: {fileID: 4635731072864678286}
   m_Layer: 0
   m_Name: GrassBunch
   m_TagString: Untagged
@@ -32,6 +33,25 @@ Transform:
   - {fileID: 2853784874104905232}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4635731072864678286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 164183660692566808}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 452595c68eefaad448d111459ee7cd47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BunchView
+  _meshRenderer: {fileID: 4022139865406121343}
+  _materialsD:
+    _serializedList:
+    - Key: 0
+      Value: {fileID: 2100000, guid: 6f131f41d6399424d8f8ddc894c592f1, type: 2}
+    - Key: 1
+      Value: {fileID: 2100000, guid: 423eb3f4ae8dac84a845b9ebc95f6642, type: 2}
 --- !u!1001 &6424911470917629203
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -113,5 +133,10 @@ PrefabInstance:
 --- !u!4 &2853784874104905232 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9129764874560695043, guid: 4103a7394e7a6f247b104a59f3e864a9, type: 3}
+  m_PrefabInstance: {fileID: 6424911470917629203}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &4022139865406121343 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 7996242381699059820, guid: 4103a7394e7a6f247b104a59f3e864a9, type: 3}
   m_PrefabInstance: {fileID: 6424911470917629203}
   m_PrefabAsset: {fileID: 0}
