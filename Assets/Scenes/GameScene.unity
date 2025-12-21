@@ -2001,7 +2001,7 @@ Transform:
   m_GameObject: {fileID: 362648663}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8, y: 0, z: 0}
+  m_LocalPosition: {x: 8, y: -0.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2982,8 +2982,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeZone
   _upgradeType: 0
-  _redCoinCost: 10
-  _yellowCoinCost: 10
   _interactionRange: 2
   _costCanvas: {fileID: 1894498556}
 --- !u!4 &631158408
@@ -5545,7 +5543,7 @@ Transform:
   m_GameObject: {fileID: 929586128}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -8, y: 0, z: 0}
+  m_LocalPosition: {x: -8, y: -0.1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6602,7 +6600,6 @@ MonoBehaviour:
   _queueSpacing: 1.5
   _maxQueueSize: 9
   _npcPrefab: {fileID: 8252765338535831767, guid: 8955b29f8daf470408d43eff3f8ea40a, type: 3}
-  _serviceTime: 60
 --- !u!4 &1017532188
 Transform:
   m_ObjectHideFlags: 0
@@ -7173,8 +7170,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeZone
   _upgradeType: 1
-  _redCoinCost: 10
-  _yellowCoinCost: 10
   _interactionRange: 2
   _costCanvas: {fileID: 712911366}
 --- !u!4 &1119716981

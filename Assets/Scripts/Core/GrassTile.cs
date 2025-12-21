@@ -4,8 +4,7 @@ public class GrassTile : MonoBehaviour {
     [SerializeField]
     private GrassType _grassType;
 
-    [SerializeField]
-    private float _regrowTime = 3f;
+    private float _regrowTime;
 
     [SerializeField]
     private AnimationCurve _growCurve;
@@ -18,6 +17,7 @@ public class GrassTile : MonoBehaviour {
 
     public void Init(GrassType grassType) {
         _grassType = grassType;
+        _regrowTime = ConfigsManager.Instance.MainGameConfig.RegrowTime[_grassType];
     }
 
     public void Cut() {

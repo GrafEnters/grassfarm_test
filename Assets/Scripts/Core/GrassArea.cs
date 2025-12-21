@@ -29,10 +29,8 @@ public class GrassArea : MonoBehaviour {
         for (int x = 0; x < _tilesPerSide; x++) {
             for (int z = 0; z < _tilesPerSide; z++) {
                 Vector3 tilePos = startPos + new Vector3(x * _tileSize, 0f, z * _tileSize);
-                var randomRot = Random.insideUnitSphere;
-                randomRot.y = 0;
-                var grass = Instantiate(_grassType == GrassType.Yellow ? _yellowGrassPrefab : _redGrassPrefab, tilePos, GetGrassRotation(),
-                    transform);
+                var grassPrefab = _grassType == GrassType.Yellow ? _yellowGrassPrefab : _redGrassPrefab;
+                var grass = Instantiate(grassPrefab, tilePos, GetGrassRotation(), transform);
                 grass.Init(_grassType);
                 _grassTiles.Add(grass);
             }

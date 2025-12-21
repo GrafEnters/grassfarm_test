@@ -6,9 +6,6 @@ public class SickleView : MonoBehaviour {
     [field: SerializeField]
     public Transform CuttingPoint { get; set; }
 
-    [SerializeField]
-    private int _grassPerBunch = 10;
-
     private readonly Dictionary<GrassType, int> _grassProgress = new Dictionary<GrassType, int>();
     private int _yellowGrassProgress, _redGrassProgress;
 
@@ -40,8 +37,8 @@ public class SickleView : MonoBehaviour {
                     _grassProgress[tile.GrassType]++;
                 }
 
-                if (_grassProgress[tile.GrassType] >= _grassPerBunch) {
-                    _grassProgress[tile.GrassType] -= _grassPerBunch;
+                if (_grassProgress[tile.GrassType] >= ConfigsManager.Instance.MainGameConfig.GrassPerBunch) {
+                    _grassProgress[tile.GrassType] -= ConfigsManager.Instance.MainGameConfig.GrassPerBunch;
                     _onCollected?.Invoke(tile.GrassType);
                 }
             }

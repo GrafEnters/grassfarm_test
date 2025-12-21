@@ -1,20 +1,8 @@
-using System;
 using UnityEngine;
-
-public enum UpgradeType {
-    Sickle,
-    Inventory
-}
 
 public class UpgradeZone : MonoBehaviour {
     [SerializeField]
     private UpgradeType _upgradeType;
-
-    [SerializeField]
-    private int _redCoinCost = 10;
-
-    [SerializeField]
-    private int _yellowCoinCost = 10;
 
     [SerializeField]
     private float _interactionRange = 2f;
@@ -22,15 +10,19 @@ public class UpgradeZone : MonoBehaviour {
     [SerializeField]
     private CostCanvas _costCanvas;
 
-    public UpgradeType UpgradeType => _upgradeType;
-    public int RedCoinCost => _redCoinCost;
-    public int YellowCoinCost => _yellowCoinCost;
+    private int _redCoinCost;
+    private int _yellowCoinCost;
+
     public float InteractionRange => _interactionRange;
 
     public bool CanAfford => CurrencyManager.Instance.CanAfford(_redCoinCost, _yellowCoinCost);
 
     private void Start() {
         UpdatePalettesMax();
+
+        _yellowCoinCost = ConfigsManager.Instance.MainGameConfig.YellowCost[_upgradeType];
+        _redCoinCost = ConfigsManager.Instance.MainGameConfig.RedCost[_upgradeType];
+
         _costCanvas.SetCost(_yellowCoinCost, _redCoinCost);
     }
 
@@ -53,7 +45,6 @@ public class UpgradeZone : MonoBehaviour {
         if (success) {
             CurrencyManager.Instance.TrySpend(_redCoinCost, _yellowCoinCost);
             SaveLoadManager.SaveGame();
-            return;
         }
     }
 
@@ -73,7 +64,7 @@ public class UpgradeZone : MonoBehaviour {
     private bool UpgradeInventory() {
         if (SaveLoadManager.CurrentSave == null) return false;
 
-        SaveLoadManager.CurrentSave.InventoryCapacity += 5;
+        SaveLoadManager.CurrentSave.InventoryLevel++;
 
         UpdatePalettesMax();
 
@@ -83,7 +74,7 @@ public class UpgradeZone : MonoBehaviour {
     private static void UpdatePalettesMax() {
         var palettes = FindObjectsByType<PaletteView>(FindObjectsSortMode.None);
         foreach (var palette in palettes) {
-            palette.SetMaxAmount(SaveLoadManager.CurrentSave.InventoryCapacity);
+            palette.RecalculateMaxAmount(SaveLoadManager.CurrentSave.InventoryLevel);
         }
     }
 }

@@ -16,15 +16,11 @@ public class CashRegister : MonoBehaviour {
     [SerializeField]
     private CashRegisterNPC _npcPrefab;
 
-    [SerializeField]
-    private float _serviceTime = 1f;
-
     private Queue<CashRegisterNPC> _queue = new Queue<CashRegisterNPC>();
     private List<CashRegisterNPC> _allNPCs = new List<CashRegisterNPC>();
 
     private CashRegisterNPC _currentNpc;
 
-    // private float _serviceTimer;
     private bool _isServing = true;
 
     private Queue<CashRegisterNPC> _pool = new Queue<CashRegisterNPC>();

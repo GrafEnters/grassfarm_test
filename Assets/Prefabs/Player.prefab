@@ -176,7 +176,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SickleView
   <CuttingPoint>k__BackingField: {fileID: 5059833422051667349}
-  _grassPerBunch: 10
 --- !u!1 &3751440290258104438
 GameObject:
   m_ObjectHideFlags: 0
@@ -357,15 +356,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   _characterController: {fileID: 1158853059610017882}
-  _moveSpeed: 10
-  _baseSickleRadius: 0.65
-  _interactionRange: 2
   _playerAnimator: {fileID: 6744411674183530608}
   _sickleView: {fileID: 5635831938278260967}
   _interactCanvas: {fileID: 364519807289219504}
-  _upgradeTime: 2
+  _inventory: {fileID: 2184135340537132230}
   _sellCooldownMax: 1
-  _sickSizePerLevel: 0.2
 --- !u!114 &2184135340537132230
 MonoBehaviour:
   m_ObjectHideFlags: 0

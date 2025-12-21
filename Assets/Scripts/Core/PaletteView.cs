@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
@@ -15,51 +14,46 @@ public class PaletteView : MonoBehaviour {
 
     [SerializeField]
     private BunchView _bunchPrefab;
-    
-    private int _maxAmount;
 
     [SerializeField]
     private float _height = 0.65f;
 
     [SerializeField]
-    private float _flyDuration = 1f;
-
-    [SerializeField]
     private TextMeshPro _amountText;
 
-    private int _amount;
-
-    private Vector3 NextPos => _possiblePoses[_amount % _possiblePoses.Count].position +
-                               Vector3.up * _height * Mathf.Floor(_amount / _possiblePoses.Count);
-
+    public int Amount { get; private set; }
+    private int _maxAmount;
     private Stack<BunchView> _bunchPool = new Stack<BunchView>();
+
+    private Vector3 NextPos => _possiblePoses[Amount % _possiblePoses.Count].position +
+                               Vector3.up * _height * Mathf.Floor(Amount / _possiblePoses.Count);
 
     public bool IsFull => _bunchPool.Count >= _maxAmount;
 
-    public void SetMaxAmount(int amount) {
-        _maxAmount = amount;
+    public void RecalculateMaxAmount(int inventoryLevel) {
+        _maxAmount = ConfigsManager.Instance.MainGameConfig.PalleteBaseSize +
+                     inventoryLevel * ConfigsManager.Instance.MainGameConfig.PalleteSizePerUpgrade;
         UpdateAmountText();
-        
     }
-    
+
     private void Start() {
         UpdateAmountText();
     }
 
     public async UniTask Add(Vector3 fromPos) {
-        _amount++;
+        Amount++;
         var added = Instantiate(_bunchPrefab, fromPos, Quaternion.identity, transform);
         added.SetType(GrassType);
         _bunchPool.Push(added);
 
-        added.transform.DORotate(Vector3.up * Random.Range(-20, 20), _flyDuration);
-        await FlyToPos(added.gameObject, NextPos);
-       
+        added.transform.DORotate(Vector3.up * Random.Range(-20, 20), ConfigsManager.Instance.MainGameConfig.BunchAddDuration);
+        await FlyToPos(added.gameObject, NextPos, ConfigsManager.Instance.MainGameConfig.BunchAddDuration);
+
         UpdateAmountText();
     }
 
     private void UpdateAmountText() {
-        _amountText.text = $"{_amount}/{_maxAmount}";
+        _amountText.text = $"{Amount}/{_maxAmount}";
     }
 
     public async UniTask MoveToBuyer(CashRegisterNPC buyer) {
@@ -67,22 +61,21 @@ public class PaletteView : MonoBehaviour {
             return;
         }
 
-        _amount--;
+        Amount--;
         UpdateAmountText();
         var nextBunch = _bunchPool.Pop();
         buyer.AddGrass(nextBunch.gameObject);
-        await FlyToPos(nextBunch.gameObject, buyer.HandsHoldAnchor.position);
+        await FlyToPos(nextBunch.gameObject, buyer.HandsHoldAnchor.position, ConfigsManager.Instance.MainGameConfig.BunchSellDuration);
     }
 
-    private async UniTask FlyToPos(GameObject added, Vector3 pos) {
+    private async UniTask FlyToPos(GameObject added, Vector3 pos, float duration) {
         Vector3 startPos = added.transform.position;
 
         float middleY = Mathf.Max(startPos.y, pos.y) + 5f;
-
-        Sequence seq = DOTween.Sequence().Join(added.transform.DOMoveX(pos.x, _flyDuration).SetEase(Ease.Linear))
-            .Join(added.transform.DOMoveZ(pos.z, _flyDuration).SetEase(Ease.Linear))
-            .Join(added.transform.DOMoveY(middleY, _flyDuration * 0.5f).SetEase(Ease.OutQuad)).Insert(_flyDuration * 0.5f,
-                added.transform.DOMoveY(pos.y, _flyDuration * 0.5f).SetEase(Ease.InQuad));
+        Sequence seq = DOTween.Sequence().Join(added.transform.DOMoveX(pos.x, duration).SetEase(Ease.Linear))
+            .Join(added.transform.DOMoveZ(pos.z, duration).SetEase(Ease.Linear))
+            .Join(added.transform.DOMoveY(middleY, duration * 0.5f).SetEase(Ease.OutQuad)).Insert(duration * 0.5f,
+                added.transform.DOMoveY(pos.y, duration * 0.5f).SetEase(Ease.InQuad));
 
         await seq.AsyncWaitForCompletion();
     }

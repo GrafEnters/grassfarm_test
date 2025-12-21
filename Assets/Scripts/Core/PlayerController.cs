@@ -8,15 +8,6 @@ public class PlayerController : MonoBehaviour {
     private CharacterController _characterController;
 
     [SerializeField]
-    private float _moveSpeed = 5f;
-
-    [SerializeField]
-    private float _baseSickleRadius = 1f;
-
-    [SerializeField]
-    private float _interactionRange = 2f;
-
-    [SerializeField]
     private PlayerAnimator _playerAnimator;
 
     [SerializeField]
@@ -26,37 +17,24 @@ public class PlayerController : MonoBehaviour {
     private InteractCanvas _interactCanvas;
 
     [SerializeField]
-    private float _upgradeTime = 2f;
+    private PlayerInventory _inventory;
+
+    public Action<UpgradeZone> OnEnterZone;
+    public int SickleLevel { get; set; } = 0;
 
     private float _upgradeProgress;
     private Vector2 _moveInput;
-    private PlayerInventory _inventory;
+
     private List<GrassArea> _grassAreas = new List<GrassArea>();
     private CashRegister _nearbyCashRegister;
     private UpgradeZone _nearbyUpgradeZone;
 
-    [SerializeField]
-    private float _sellCooldownMax = 0.2f;
-
-    [SerializeField]
-    private float _sickSizePerLevel = 0.1f;
-
     private float _sellCooldown;
-    public int SickleLevel { get; set; } = 0;
-    public PlayerInventory Inventory => _inventory;
 
-    private float SickleRadius => _baseSickleRadius * SickleLevelMultiplier;
+    private MainGameConfig Config => ConfigsManager.Instance.MainGameConfig;
+    private float SickleRadius => Config.BaseSickleRadius * SickleLevelMultiplier;
 
-    private float SickleLevelMultiplier => 1 + SickleLevel * _sickSizePerLevel;
-
-    public Action<UpgradeZone> OnEnterZone;
-
-    private void Awake() {
-        _inventory = GetComponent<PlayerInventory>();
-        if (_inventory == null) {
-            _inventory = gameObject.AddComponent<PlayerInventory>();
-        }
-    }
+    private float SickleLevelMultiplier => 1 + SickleLevel * Config.SickleSizePerLevel;
 
     private void Start() {
         _grassAreas.AddRange(FindObjectsByType<GrassArea>(FindObjectsSortMode.None));
@@ -71,7 +49,6 @@ public class PlayerController : MonoBehaviour {
     private void LoadPlayerData() {
         if (SaveLoadManager.CurrentSave != null) {
             SickleLevel = SaveLoadManager.CurrentSave.SickleLevel;
-            _inventory.Capacity = SaveLoadManager.CurrentSave.InventoryCapacity;
         }
     }
 
@@ -80,7 +57,7 @@ public class PlayerController : MonoBehaviour {
 
         Vector3 moveDirection = new Vector3(_moveInput.x, 0f, _moveInput.y);
         bool isMoving = moveDirection.magnitude > 0.1f;
-        _characterController.Move(moveDirection * _moveSpeed * Time.deltaTime);
+        _characterController.Move(moveDirection * Config.MoveSpeed * Time.deltaTime);
 
         if (moveDirection.magnitude > 0.1f) {
             transform.rotation = Quaternion.LookRotation(moveDirection);
@@ -90,21 +67,20 @@ public class PlayerController : MonoBehaviour {
             if (_nearbyUpgradeZone.CanAfford) {
                 _upgradeProgress += Time.deltaTime;
 
-                if (_upgradeProgress >= _upgradeTime) {
+                if (_upgradeProgress >= Config.TimeToUpgrade) {
                     _nearbyUpgradeZone.TryUpgrade();
                     _upgradeProgress = 0;
                 }
 
-                _interactCanvas.SetPercent(_upgradeProgress / _upgradeTime);
+                _interactCanvas.SetPercent(_upgradeProgress / Config.TimeToUpgrade);
             }
         } else {
             _upgradeProgress = 0;
-            _interactCanvas.SetPercent(_upgradeProgress / _upgradeTime);
+            _interactCanvas.SetPercent(_upgradeProgress / Config.TimeToUpgrade);
         }
 
-        RechargeSellCooldown();
         if (_nearbyCashRegister != null) {
-            TrySellWithCooldown();
+            TrySell();
         }
 
         CheckNearbyCashRegister();
@@ -147,7 +123,7 @@ public class PlayerController : MonoBehaviour {
 
         foreach (CashRegister cashRegister in cashRegisters) {
             float distance = Vector3.Distance(transform.position, cashRegister.transform.position);
-            if (distance <= _interactionRange) {
+            if (distance <= Config.InteractRange) {
                 _nearbyCashRegister = cashRegister;
                 break;
             }
@@ -176,17 +152,7 @@ public class PlayerController : MonoBehaviour {
         }
     }
 
-    private void RechargeSellCooldown() {
-        if (_sellCooldown < _sellCooldownMax) {
-            _sellCooldown += Time.deltaTime;
-        }
-    }
-
-    private void TrySellWithCooldown() {
-        if (_sellCooldown < _sellCooldownMax) {
-            return;
-        }
-
+    private void TrySell() {
         if (_inventory.Count <= 0) {
             return;
         }

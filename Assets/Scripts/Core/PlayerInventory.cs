@@ -4,10 +4,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 public class PlayerInventory : MonoBehaviour {
-    private List<GrassType> _items = new List<GrassType>();
-
-    public int Capacity { get; set; } = 10;
-    public int Count => _items.Count;
+    public int Count => _palettes.Sum(p => p.Amount);
 
     private List<PaletteView> _palettes = new();
 
@@ -21,25 +18,13 @@ public class PlayerInventory : MonoBehaviour {
             return;
         }
 
-        _items.Add(grassType);
-     
         palette.Add(transform.position);
     }
 
-    public GrassType? NextItem() => _items.Count == 0 ? null : _items[0];
+    public GrassType? NextItem() => _palettes.FirstOrDefault(p => p.Amount > 0)?.GrassType;
 
     public async UniTask RemoveItem(CashRegisterNPC buyer) {
-        var grass = _items[0];
-        _items.RemoveAt(0);
-        var palette = _palettes.First(p => p.GrassType == grass);
+        var palette = _palettes.First(p => p.Amount > 0);
         await palette.MoveToBuyer(buyer);
-    }
-
-    public List<GrassType> GetAllItems() {
-        return new List<GrassType>(_items);
-    }
-
-    public void Clear() {
-        _items.Clear();
     }
 }

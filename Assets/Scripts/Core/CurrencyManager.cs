@@ -1,16 +1,13 @@
-using UnityEngine;
-using ZhukovskyGamesPlugin;
+using System;
 
 public class CurrencyManager : PreloadableSingleton<CurrencyManager> {
     public int RedCoins => SaveLoadManager.CurrentSave.RedCoins;
     public int YellowCoins => SaveLoadManager.CurrentSave.YellowCoins;
 
-    public System.Action<int> OnRedCoinsChanged;
-    public System.Action<int> OnYellowCoinsChanged;
+    public Action<int> OnRedCoinsChanged;
+    public Action<int> OnYellowCoinsChanged;
 
     public override int InitPriority => -500;
-
-    protected override void OnFirstInit() { }
 
     public void AddRedCoins(int amount) {
         SaveLoadManager.CurrentSave.RedCoins += amount;
@@ -24,37 +21,13 @@ public class CurrencyManager : PreloadableSingleton<CurrencyManager> {
         SaveLoadManager.SaveGame();
     }
 
-    public bool TrySpendRedCoins(int amount) {
-        if (RedCoins < amount) {
-            return false;
-        }
-
-        SaveLoadManager.CurrentSave.RedCoins -= amount;
-        OnRedCoinsChanged?.Invoke(RedCoins);
-        SaveLoadManager.SaveGame();
-        return true;
-
-    }
-
-    public bool TrySpendYellowCoins(int amount) {
-        if (YellowCoins < amount) {
-            return false;
-        }
-
-        SaveLoadManager.CurrentSave.YellowCoins -= amount;
-        OnYellowCoinsChanged?.Invoke(YellowCoins);
-        SaveLoadManager.SaveGame();
-        return true;
-
-    }
-
     public bool CanAfford(int redCoins, int yellowCoins) {
         return RedCoins >= redCoins && YellowCoins >= yellowCoins;
     }
 
-    public bool TrySpend(int redCoins, int yellowCoins) {
+    public void TrySpend(int redCoins, int yellowCoins) {
         if (!CanAfford(redCoins, yellowCoins)) {
-            return false;
+            return;
         }
 
         SaveLoadManager.CurrentSave.RedCoins -= redCoins;
@@ -62,7 +35,5 @@ public class CurrencyManager : PreloadableSingleton<CurrencyManager> {
         OnRedCoinsChanged?.Invoke(RedCoins);
         OnYellowCoinsChanged?.Invoke(YellowCoins);
         SaveLoadManager.SaveGame();
-        return true;
-
     }
 }
