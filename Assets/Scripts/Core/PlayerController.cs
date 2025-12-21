@@ -3,138 +3,64 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+[RequireComponent(typeof(PlayerMovementController))]
 public class PlayerController : MonoBehaviour {
-    [SerializeField]
-    private CharacterController _characterController;
-
-    [SerializeField]
-    private PlayerAnimator _playerAnimator;
-
     [SerializeField]
     private SickleView _sickleView;
 
     [SerializeField]
     private InteractCanvas _interactCanvas;
 
-    [SerializeField]
-    private PlayerInventory _inventory;
+    private PlayerInventory _inventory = new();
 
     public Action<UpgradeZone> OnEnterZone;
-    public int SickleLevel { get; set; } = 0;
+    public int SickleLevel => SaveLoadManager.CurrentSave.SickleLevel;
 
     private float _upgradeProgress;
-    private Vector2 _moveInput;
 
-    private List<GrassArea> _grassAreas = new List<GrassArea>();
+    private List<GrassArea> _grassAreas;
+    private CashRegister _cashRegister;
+    private List<UpgradeZone> _upgradeZones;
+
     private CashRegister _nearbyCashRegister;
     private UpgradeZone _nearbyUpgradeZone;
-
-    private float _sellCooldown;
 
     private MainGameConfig Config => ConfigsManager.Instance.MainGameConfig;
     private float SickleRadius => Config.BaseSickleRadius * SickleLevelMultiplier;
 
     private float SickleLevelMultiplier => 1 + SickleLevel * Config.SickleSizePerLevel;
 
-    private void Start() {
-        _grassAreas.AddRange(FindObjectsByType<GrassArea>(FindObjectsSortMode.None));
-        LoadPlayerData();
+    public void Init(List<GrassArea> grassAreas, List<UpgradeZone> upgradeZones, CashRegister cashRegister, List<PaletteView> palettes) {
+        _grassAreas = grassAreas;
+        _upgradeZones = upgradeZones;
+        _cashRegister = cashRegister;
 
         _sickleView.Init(_grassAreas, _inventory.TryAddItem);
-        var palettes = FindObjectsByType<PaletteView>(FindObjectsSortMode.None).ToList();
-
-        _inventory.Init(palettes);
-    }
-
-    private void LoadPlayerData() {
-        if (SaveLoadManager.CurrentSave != null) {
-            SickleLevel = SaveLoadManager.CurrentSave.SickleLevel;
-        }
+        _inventory.Init(transform, palettes);
     }
 
     private void Update() {
-        ReadInput();
-
-        Vector3 moveDirection = new Vector3(_moveInput.x, 0f, _moveInput.y);
-        bool isMoving = moveDirection.magnitude > 0.1f;
-        _characterController.Move(moveDirection * Config.MoveSpeed * Time.deltaTime);
-
-        if (moveDirection.magnitude > 0.1f) {
-            transform.rotation = Quaternion.LookRotation(moveDirection);
-        }
-
-        if (_nearbyUpgradeZone != null) {
-            if (_nearbyUpgradeZone.CanAfford) {
-                _upgradeProgress += Time.deltaTime;
-
-                if (_upgradeProgress >= Config.TimeToUpgrade) {
-                    _nearbyUpgradeZone.TryUpgrade();
-                    _upgradeProgress = 0;
-                }
-
-                _interactCanvas.SetPercent(_upgradeProgress / Config.TimeToUpgrade);
-            }
-        } else {
-            _upgradeProgress = 0;
-            _interactCanvas.SetPercent(_upgradeProgress / Config.TimeToUpgrade);
-        }
-
-        if (_nearbyCashRegister != null) {
-            TrySell();
-        }
-
         CheckNearbyCashRegister();
         CheckNearbyUpgradeZone();
-        _playerAnimator.ChangeSpeedPercent(isMoving ? 1 : 0);
 
-        bool isSickleActive = _grassAreas.Any(ga => Vector3.Distance(transform.position, ga.transform.position) <= ga.Radius * 1.5f);
-        _sickleView.gameObject.SetActive(isSickleActive);
-        if (isSickleActive) {
-            _sickleView.SetSize(SickleLevelMultiplier, SickleRadius);
-            _sickleView.TryCutNearbyGrass();
-        }
-    }
-
-    private void ReadInput() {
-        _moveInput = Vector2.zero;
-
-        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) {
-            _moveInput.y += 1f;
-        }
-
-        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) {
-            _moveInput.y -= 1f;
-        }
-
-        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) {
-            _moveInput.x -= 1f;
-        }
-
-        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) {
-            _moveInput.x += 1f;
-        }
-
-        _moveInput = Vector2.ClampMagnitude(_moveInput, 1f);
+        HandleUpgrading();
+        HandleSelling();
+        HandleSickle();
     }
 
     private void CheckNearbyCashRegister() {
-        CashRegister[] cashRegisters = FindObjectsByType<CashRegister>(FindObjectsSortMode.None);
         _nearbyCashRegister = null;
 
-        foreach (CashRegister cashRegister in cashRegisters) {
-            float distance = Vector3.Distance(transform.position, cashRegister.transform.position);
-            if (distance <= Config.InteractRange) {
-                _nearbyCashRegister = cashRegister;
-                break;
-            }
+        float distance = Vector3.Distance(transform.position, _cashRegister.transform.position);
+        if (distance <= Config.InteractRange) {
+            _nearbyCashRegister = _cashRegister;
         }
     }
 
     private void CheckNearbyUpgradeZone() {
-        UpgradeZone[] upgradeZones = FindObjectsByType<UpgradeZone>(FindObjectsSortMode.None);
         bool isInside = false;
 
-        foreach (UpgradeZone upgradeZone in upgradeZones) {
+        foreach (UpgradeZone upgradeZone in _upgradeZones) {
             float distance = Vector3.Distance(transform.position, upgradeZone.transform.position);
             if (distance <= upgradeZone.InteractionRange) {
                 if (upgradeZone != _nearbyUpgradeZone) {
@@ -152,18 +78,44 @@ public class PlayerController : MonoBehaviour {
         }
     }
 
-    private void TrySell() {
-        if (_inventory.Count <= 0) {
+    private void HandleUpgrading() {
+        if (_nearbyUpgradeZone != null) {
+            if (!_nearbyUpgradeZone.CanAfford) {
+                return;
+            }
+
+            _upgradeProgress += Time.deltaTime;
+
+            if (_upgradeProgress >= Config.TimeToUpgrade) {
+                _nearbyUpgradeZone.TryUpgrade();
+                _upgradeProgress = 0;
+            }
+        } else {
+            _upgradeProgress = 0;
+        }
+
+        _interactCanvas.SetPercent(_upgradeProgress / Config.TimeToUpgrade);
+    }
+
+    private void HandleSelling() {
+        if (_nearbyCashRegister == null || _inventory.Count <= 0) {
             return;
         }
 
-        if (_nearbyCashRegister.TrySellGrass(_inventory)) {
-            _sellCooldown = 0;
+        _nearbyCashRegister.TrySellGrass(_inventory);
+    }
+
+    private void HandleSickle() {
+        bool isSickleActive = _grassAreas.Any(ga => Vector3.Distance(transform.position, ga.transform.position) <= ga.Radius * 1.5f);
+        _sickleView.gameObject.SetActive(isSickleActive);
+        if (isSickleActive) {
+            _sickleView.SetSize(SickleLevelMultiplier, SickleRadius);
+            _sickleView.TryCutNearbyGrass();
         }
     }
 
     public void OnDrawGizmosSelected() {
-        if (_sickleView?.CuttingPoint) {
+        if (ConfigsManager.Instance != null && _sickleView?.CuttingPoint) {
             Gizmos.DrawWireSphere(_sickleView.CuttingPoint.position, SickleRadius);
         }
     }

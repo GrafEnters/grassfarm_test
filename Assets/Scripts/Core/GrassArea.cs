@@ -14,15 +14,11 @@ public class GrassArea : MonoBehaviour {
     [SerializeField]
     private GrassTile _yellowGrassPrefab, _redGrassPrefab;
 
-    private List<GrassTile> _grassTiles = new List<GrassTile>();
+    private List<GrassTile> _grassTiles = new();
 
     public float Radius => _tileSize * _tilesPerSide / 2f;
 
-    private void Start() {
-        GenerateGrass();
-    }
-
-    private void GenerateGrass() {
+    public void GenerateGrass() {
         float halfSize = (_tilesPerSide * _tileSize) / 2f;
         Vector3 startPos = transform.position - new Vector3(halfSize, 0f, halfSize);
 
@@ -45,7 +41,7 @@ public class GrassArea : MonoBehaviour {
 
     public List<GrassTile> GetNearbyGrassTiles(Vector3 position, float radius) {
         position.y = _grassTiles[0].transform.position.y;
-        List<GrassTile> nearbyTiles = new List<GrassTile>();
+        List<GrassTile> nearbyTiles = new();
 
         foreach (GrassTile tile in _grassTiles) {
             if (tile.IsCut) continue;

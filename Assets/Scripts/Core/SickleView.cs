@@ -6,7 +6,7 @@ public class SickleView : MonoBehaviour {
     [field: SerializeField]
     public Transform CuttingPoint { get; set; }
 
-    private readonly Dictionary<GrassType, int> _grassProgress = new Dictionary<GrassType, int>();
+    private readonly Dictionary<GrassType, int> _grassProgress = new();
     private int _yellowGrassProgress, _redGrassProgress;
 
     private List<GrassArea> _grassAreas;

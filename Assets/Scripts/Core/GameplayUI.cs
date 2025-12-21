@@ -14,7 +14,7 @@ public class GameplayUI : MonoBehaviour {
     [SerializeField]
     private AnimationClip _changeClip, _notEnoughClip;
 
-    private void Start() {
+    public void Init() {
         Subscribe();
         UpdateRedCoins(CurrencyManager.Instance.RedCoins);
         UpdateYellowCoins(CurrencyManager.Instance.YellowCoins);

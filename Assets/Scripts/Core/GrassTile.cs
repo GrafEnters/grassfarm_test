@@ -9,7 +9,7 @@ public class GrassTile : MonoBehaviour {
     [SerializeField]
     private AnimationCurve _growCurve;
 
-    private bool _isCut = false;
+    private bool _isCut;
     private float _regrowTimer;
 
     public GrassType GrassType => _grassType;

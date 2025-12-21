@@ -25,11 +25,7 @@ public class CurrencyManager : PreloadableSingleton<CurrencyManager> {
         return RedCoins >= redCoins && YellowCoins >= yellowCoins;
     }
 
-    public void TrySpend(int redCoins, int yellowCoins) {
-        if (!CanAfford(redCoins, yellowCoins)) {
-            return;
-        }
-
+    public void Spend(int redCoins, int yellowCoins) {
         SaveLoadManager.CurrentSave.RedCoins -= redCoins;
         SaveLoadManager.CurrentSave.YellowCoins -= yellowCoins;
         OnRedCoinsChanged?.Invoke(RedCoins);

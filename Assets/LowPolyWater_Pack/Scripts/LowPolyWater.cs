@@ -9,7 +9,7 @@ namespace LowPolyWater
         public float waveLength = 0.75f;
 
         //Position where the waves originate from
-        public Vector3 waveOriginPosition = new Vector3(0.0f, 0.0f, 0.0f);
+        public Vector3 waveOriginPosition = new(0.0f, 0.0f, 0.0f);
 
         MeshFilter meshFilter;
         Mesh mesh;

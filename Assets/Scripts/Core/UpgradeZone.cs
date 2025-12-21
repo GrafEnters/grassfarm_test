@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class UpgradeZone : MonoBehaviour {
@@ -12,13 +13,13 @@ public class UpgradeZone : MonoBehaviour {
 
     private int _redCoinCost;
     private int _yellowCoinCost;
-
+    private List<PaletteView> _palettes;
     public float InteractionRange => _interactionRange;
 
     public bool CanAfford => CurrencyManager.Instance.CanAfford(_redCoinCost, _yellowCoinCost);
 
-    private void Start() {
-        UpdatePalettesMax();
+    public void Init(List<PaletteView> palettes) {
+        _palettes = palettes;
 
         _yellowCoinCost = ConfigsManager.Instance.MainGameConfig.YellowCost[_upgradeType];
         _redCoinCost = ConfigsManager.Instance.MainGameConfig.RedCost[_upgradeType];
@@ -34,46 +35,27 @@ public class UpgradeZone : MonoBehaviour {
             return;
         }
 
-        bool success = false;
-
+        CurrencyManager.Instance.Spend(_redCoinCost, _yellowCoinCost);
         if (_upgradeType == UpgradeType.Sickle) {
-            success = UpgradeSickle();
+            UpgradeSickle();
         } else if (_upgradeType == UpgradeType.Inventory) {
-            success = UpgradeInventory();
-        }
-
-        if (success) {
-            CurrencyManager.Instance.TrySpend(_redCoinCost, _yellowCoinCost);
-            SaveLoadManager.SaveGame();
+            UpgradeInventory();
         }
     }
 
-    private bool UpgradeSickle() {
-        if (SaveLoadManager.CurrentSave == null) return false;
-
+    private void UpgradeSickle() {
         SaveLoadManager.CurrentSave.SickleLevel++;
-
-        PlayerController player = FindFirstObjectByType<PlayerController>();
-        if (player != null) {
-            player.SickleLevel = SaveLoadManager.CurrentSave.SickleLevel;
-        }
-
-        return true;
+        SaveLoadManager.SaveGame();
     }
 
-    private bool UpgradeInventory() {
-        if (SaveLoadManager.CurrentSave == null) return false;
-
+    private void UpgradeInventory() {
         SaveLoadManager.CurrentSave.InventoryLevel++;
-
         UpdatePalettesMax();
-
-        return true;
+        SaveLoadManager.SaveGame();
     }
 
-    private static void UpdatePalettesMax() {
-        var palettes = FindObjectsByType<PaletteView>(FindObjectsSortMode.None);
-        foreach (var palette in palettes) {
+    private void UpdatePalettesMax() {
+        foreach (var palette in _palettes) {
             palette.RecalculateMaxAmount(SaveLoadManager.CurrentSave.InventoryLevel);
         }
     }

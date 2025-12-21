@@ -292,7 +292,7 @@ GameObject:
   - component: {fileID: 8509669151455900523}
   - component: {fileID: 1158853059610017882}
   - component: {fileID: 8186202328177030486}
-  - component: {fileID: 2184135340537132230}
+  - component: {fileID: 7207738927572379775}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -355,13 +355,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89c00d599e14d3444acdd665214c97af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  _characterController: {fileID: 1158853059610017882}
-  _playerAnimator: {fileID: 6744411674183530608}
   _sickleView: {fileID: 5635831938278260967}
   _interactCanvas: {fileID: 364519807289219504}
-  _inventory: {fileID: 2184135340537132230}
-  _sellCooldownMax: 1
---- !u!114 &2184135340537132230
+--- !u!114 &7207738927572379775
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -370,9 +366,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 9045407585960837072}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5a7621b50a621af4dbe0661e51d134e5, type: 3}
+  m_Script: {fileID: 11500000, guid: 0c2cda49fe6c4a6eac5813fb5c0689bd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovementController
+  _characterController: {fileID: 1158853059610017882}
+  _playerAnimator: {fileID: 6744411674183530608}
 --- !u!1001 &1624259743572763612
 PrefabInstance:
   m_ObjectHideFlags: 0

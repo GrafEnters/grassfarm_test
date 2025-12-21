@@ -14,28 +14,24 @@ public class CashRegister : MonoBehaviour {
     private int _maxQueueSize = 5;
 
     [SerializeField]
-    private CashRegisterNPC _npcPrefab;
+    private CashRegisterNpc _npcPrefab;
 
-    private Queue<CashRegisterNPC> _queue = new Queue<CashRegisterNPC>();
-    private List<CashRegisterNPC> _allNPCs = new List<CashRegisterNPC>();
-
-    private CashRegisterNPC _currentNpc;
-
+    private CashRegisterNpc _currentNpc;
     private bool _isServing = true;
+    private Queue<CashRegisterNpc> _queue = new();
+    private Queue<CashRegisterNpc> _pool = new();
 
-    private Queue<CashRegisterNPC> _pool = new Queue<CashRegisterNPC>();
-
-    private void Start() {
+    public void Init() {
         InitPool();
         InitializeQueue();
     }
 
     private void InitPool() {
         for (int i = 0; i < _maxQueueSize + 1; i++) {
-            CashRegisterNPC npc = Instantiate(_npcPrefab, transform);
+            CashRegisterNpc npc = Instantiate(_npcPrefab, transform);
             npc.gameObject.SetActive(false);
             npc.name = $"NPC_{i}";
-            _allNPCs.Add(npc);
+
             _pool.Enqueue(npc);
         }
     }
@@ -49,14 +45,13 @@ public class CashRegister : MonoBehaviour {
     private void SpawnNpcInQueue(int queueIndex) {
         Vector3 position = GetPosInQueue(queueIndex);
         Quaternion rotation = Quaternion.LookRotation(_queueStartPoint.forward, Vector3.up);
-        CashRegisterNPC npc = _pool.Count > 0 ? GetFromPool(position, rotation) : Instantiate(_npcPrefab, position, rotation, transform);
+        CashRegisterNpc npc = _pool.Count > 0 ? GetFromPool(position, rotation) : Instantiate(_npcPrefab, position, rotation, transform);
         npc.gameObject.SetActive(true);
         npc.Init();
         _queue.Enqueue(npc);
-        _allNPCs.Add(npc);
     }
 
-    private CashRegisterNPC GetFromPool(Vector3 position, Quaternion rotation) {
+    private CashRegisterNpc GetFromPool(Vector3 position, Quaternion rotation) {
         var res = _pool.Dequeue();
         res.transform.position = position;
         res.transform.rotation = rotation;
@@ -65,12 +60,48 @@ public class CashRegister : MonoBehaviour {
 
     private Vector3 GetPosInQueue(int queueIndex) => _queueStartPoint.position - _queueStartPoint.forward * (queueIndex * _queueSpacing);
 
+    public void TrySellGrass(PlayerInventory inventory) {
+        int redCoins = 0;
+        int yellowCoins = 0;
+
+        if (_queue.Count == 0 || !_isServing) {
+            return;
+        }
+
+        if (!_queue.Peek().IsReady) {
+            return;
+        }
+
+        var nextItem = inventory.NextItem();
+        if (nextItem == null) {
+            return;
+        }
+
+        if (nextItem == GrassType.Red) {
+            redCoins = 1;
+        } else {
+            yellowCoins = 1;
+        }
+
+        SellAsync(inventory, (GrassType)nextItem, yellowCoins, redCoins).Forget();
+    }
+
+    private async UniTask SellAsync(PlayerInventory inventory, GrassType grassType, int yellowCoins, int redCoins) {
+        _isServing = false;
+        var nextNpc = _queue.Peek();
+        await inventory.RemoveItem(grassType, nextNpc);
+        ReceiveCoins(yellowCoins, redCoins);
+        nextNpc.MarkAsServed();
+        await CompleteService();
+        _isServing = true;
+    }
+
     private async UniTask CompleteService() {
         _isServing = false;
 
         if (_queue.Count > 0) {
-            CashRegisterNPC servedNpc = _queue.Dequeue();
-            _allNPCs.Remove(servedNpc);
+            CashRegisterNpc servedNpc = _queue.Dequeue();
+
             _pool.Enqueue(servedNpc);
             await servedNpc.Leave();
         }
@@ -83,49 +114,11 @@ public class CashRegister : MonoBehaviour {
         var inQueueNpcs = _queue.ToList();
         List<UniTask> tasks = new();
         for (int index = 0; index < inQueueNpcs.Count; index++) {
-            CashRegisterNPC npc = inQueueNpcs[index];
+            CashRegisterNpc npc = inQueueNpcs[index];
             tasks.Add(npc.MoveClose(GetPosInQueue(index), 0.2f + index * 0.05f));
         }
 
         await UniTask.WhenAll(tasks);
-    }
-
-    public bool TrySellGrass(PlayerInventory inventory) {
-        int redCoins = 0;
-        int yellowCoins = 0;
-
-        if (_queue.Count == 0 || !_isServing) {
-            return false;
-        }
-
-        if (!_queue.Peek().IsReady) {
-            return false;
-        }
-
-        var nextItem = inventory.NextItem();
-        if (nextItem == null) {
-            return false;
-        }
-
-        if (nextItem == GrassType.Red) {
-            redCoins = 1;
-        } else {
-            yellowCoins = 1;
-        }
-
-        SellAsync(inventory, yellowCoins, redCoins).Forget();
-
-        return true;
-    }
-
-    private async UniTask SellAsync(PlayerInventory inventory, int yellowCoins, int redCoins) {
-        _isServing = false;
-        var nextNpc = _queue.Peek();
-        await inventory.RemoveItem(nextNpc);
-        ReceiveCoins(yellowCoins, redCoins);
-        nextNpc.MarkAsServed();
-        await CompleteService();
-        _isServing = true;
     }
 
     private void ReceiveCoins(int yellowCoins, int redCoins) {

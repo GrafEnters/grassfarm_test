@@ -23,20 +23,20 @@ public class PaletteView : MonoBehaviour {
 
     public int Amount { get; private set; }
     private int _maxAmount;
-    private Stack<BunchView> _bunchPool = new Stack<BunchView>();
+    private Stack<BunchView> _bunchPool = new();
 
     private Vector3 NextPos => _possiblePoses[Amount % _possiblePoses.Count].position +
-                               Vector3.up * _height * Mathf.Floor(Amount / _possiblePoses.Count);
+                               Vector3.up * _height * Mathf.Floor((Amount+0f) / _possiblePoses.Count);
 
     public bool IsFull => _bunchPool.Count >= _maxAmount;
+
+    public void Init() {
+        RecalculateMaxAmount(SaveLoadManager.CurrentSave.InventoryLevel);
+    }
 
     public void RecalculateMaxAmount(int inventoryLevel) {
         _maxAmount = ConfigsManager.Instance.MainGameConfig.PalleteBaseSize +
                      inventoryLevel * ConfigsManager.Instance.MainGameConfig.PalleteSizePerUpgrade;
-        UpdateAmountText();
-    }
-
-    private void Start() {
         UpdateAmountText();
     }
 
@@ -56,7 +56,7 @@ public class PaletteView : MonoBehaviour {
         _amountText.text = $"{Amount}/{_maxAmount}";
     }
 
-    public async UniTask MoveToBuyer(CashRegisterNPC buyer) {
+    public async UniTask MoveToBuyer(CashRegisterNpc buyer) {
         if (_bunchPool.Count == 0) {
             return;
         }

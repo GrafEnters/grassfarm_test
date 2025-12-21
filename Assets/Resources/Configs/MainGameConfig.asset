@@ -37,6 +37,6 @@ MonoBehaviour:
       Value: 15
     - Key: 1
       Value: 10
-  GrassPerBunch: 10
+  GrassPerBunch: 5
   BunchAddDuration: 0.5
   BunchSellDuration: 0.3

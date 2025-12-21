@@ -2,7 +2,7 @@ using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
 
-public class CashRegisterNPC : MonoBehaviour {
+public class CashRegisterNpc : MonoBehaviour {
     [field: SerializeField]
     public Transform HandsHoldAnchor { get; set; }
 
