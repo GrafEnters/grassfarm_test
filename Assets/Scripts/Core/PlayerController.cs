@@ -49,6 +49,8 @@ public class PlayerController : MonoBehaviour {
 
     private float SickleLevelMultiplier => 1 + SickleLevel * _sickSizePerLevel;
 
+    public Action<UpgradeZone> OnEnterZone;
+
     private void Awake() {
         _inventory = GetComponent<PlayerInventory>();
         if (_inventory == null) {
@@ -154,14 +156,23 @@ public class PlayerController : MonoBehaviour {
 
     private void CheckNearbyUpgradeZone() {
         UpgradeZone[] upgradeZones = FindObjectsByType<UpgradeZone>(FindObjectsSortMode.None);
-        _nearbyUpgradeZone = null;
+        bool isInside = false;
 
         foreach (UpgradeZone upgradeZone in upgradeZones) {
             float distance = Vector3.Distance(transform.position, upgradeZone.transform.position);
             if (distance <= upgradeZone.InteractionRange) {
-                _nearbyUpgradeZone = upgradeZone;
+                if (upgradeZone != _nearbyUpgradeZone) {
+                    _nearbyUpgradeZone = upgradeZone;
+                    OnEnterZone?.Invoke(_nearbyUpgradeZone);
+                }
+
+                isInside = true;
                 break;
             }
+        }
+
+        if (!isInside) {
+            _nearbyUpgradeZone = null;
         }
     }
 
@@ -176,12 +187,12 @@ public class PlayerController : MonoBehaviour {
             return;
         }
 
-        if (_inventory.Count > 0) {
-            if (_nearbyCashRegister.TrySellGrass(_inventory, out int redCoins, out int yellowCoins)) {
-                _sellCooldown = 0;
-                CurrencyManager.Instance.AddRedCoins(redCoins);
-                CurrencyManager.Instance.AddYellowCoins(yellowCoins);
-            }
+        if (_inventory.Count <= 0) {
+            return;
+        }
+
+        if (_nearbyCashRegister.TrySellGrass(_inventory)) {
+            _sellCooldown = 0;
         }
     }
 

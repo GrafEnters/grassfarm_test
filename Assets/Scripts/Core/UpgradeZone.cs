@@ -34,11 +34,12 @@ public class UpgradeZone : MonoBehaviour {
         _costCanvas.SetCost(_yellowCoinCost, _redCoinCost);
     }
 
-    public bool TryUpgrade() {
-        if (CurrencyManager.Instance == null) return false;
+    public void TryUpgrade() {
+        if (CurrencyManager.Instance == null)
+            return;
 
-        if (!CurrencyManager.Instance.CanAfford(_redCoinCost, _yellowCoinCost)) {
-            return false;
+        if (!CanAfford) {
+            return;
         }
 
         bool success = false;
@@ -52,10 +53,8 @@ public class UpgradeZone : MonoBehaviour {
         if (success) {
             CurrencyManager.Instance.TrySpend(_redCoinCost, _yellowCoinCost);
             SaveLoadManager.SaveGame();
-            return true;
+            return;
         }
-
-        return false;
     }
 
     private bool UpgradeSickle() {

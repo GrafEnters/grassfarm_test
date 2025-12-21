@@ -34,11 +34,11 @@ public class CashRegisterNPC : MonoBehaviour {
         var seq = DOTween.Sequence();
 
         Vector3 currentRotation = transform.eulerAngles;
-        Vector3 targetRotation = currentRotation + new Vector3(0, 90, 0);
+        Vector3 targetRotation = currentRotation + new Vector3(0, -90, 0);
 
         seq.Append(transform.DORotate(targetRotation, 0.2f));
 
-        Vector3 moveDirection = transform.right;
+        Vector3 moveDirection = -transform.right;
         Vector3 targetPosition = transform.position + moveDirection * 3f;
 
         seq.Append(transform.DOMove(targetPosition, 0.3f));

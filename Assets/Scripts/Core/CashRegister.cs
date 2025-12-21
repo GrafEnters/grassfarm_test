@@ -94,9 +94,9 @@ public class CashRegister : MonoBehaviour {
         await UniTask.WhenAll(tasks);
     }
 
-    public bool TrySellGrass(PlayerInventory inventory, out int redCoins, out int yellowCoins) {
-        redCoins = 0;
-        yellowCoins = 0;
+    public bool TrySellGrass(PlayerInventory inventory) {
+        int redCoins = 0;
+        int yellowCoins = 0;
 
         if (_queue.Count == 0 || !_isServing) {
             return false;
@@ -117,18 +117,23 @@ public class CashRegister : MonoBehaviour {
             yellowCoins = 1;
         }
 
-        SellAsync(inventory).Forget();
+        SellAsync(inventory, yellowCoins, redCoins).Forget();
 
         return true;
     }
 
-    private async UniTask SellAsync(PlayerInventory inventory) {
+    private async UniTask SellAsync(PlayerInventory inventory, int yellowCoins, int redCoins) {
         _isServing = false;
         var nextNpc = _queue.Peek();
         await inventory.RemoveItem(nextNpc);
-
+        ReceiveCoins(yellowCoins, redCoins);
         nextNpc.MarkAsServed();
         await CompleteService();
         _isServing = true;
+    }
+
+    private void ReceiveCoins(int yellowCoins, int redCoins) {
+        CurrencyManager.Instance.AddRedCoins(redCoins);
+        CurrencyManager.Instance.AddYellowCoins(yellowCoins);
     }
 }
